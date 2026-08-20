@@ -1,0 +1,6 @@
+profiles/
+inbox/
+.venv/
+__pycache__/
+*.pyc
+secrets/
