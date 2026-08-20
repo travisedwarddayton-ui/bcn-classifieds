@@ -55,13 +55,28 @@ until it is verified.
 * The desktop display is `:1`. **`:99` is the live IWCS session and must never be touched.**
 * Photos can arrive from the phone through Taildrop, landing in `~/taildrop-inbox/`.
 
-## Decided
+## Decided 2026-08-20
 
-* Browser assist first, official API only if volume justifies going professional.
-* One persistent Chrome profile per marketplace, logged in by hand, never shared.
+* **Wallapop only** for now. Milanuncios, Vinted and Facebook stay out of scope until Wallapop works.
+* **Scale is small, under about ten items.** Keep the build proportionate: the real value is the
+  photo to copy to price step plus the form filling, not a cross posting fleet. The contract file
+  still exists so a second marketplace is a JSON file later, but do not build for a fleet now.
+* **Draft, human publishes.** The runtime fills the whole publish form and uploads the photos,
+  then stops and hands over the window. Nothing goes public without a click from Travis. This also
+  sidesteps the unverified automated access clause.
+* **Lakehouse tenant `Classifieds`, new.** Holds the item inventory and the posting ledger. Create
+  it only when the first real item exists, not before.
+
+## Next actions
+
+1. Travis runs `~/.venvs/browser/bin/python bin/login.py wallapop` on `:1` and logs in by hand.
+2. Photos arrive through Taildrop into `~/taildrop-inbox/` or straight into `inbox/`.
+3. Build the **UI atlas of the Wallapop publish form** from the logged in session before writing a
+   single selector. Ground every field in the atlas, never guess. Same discipline as winin.
+4. Write `contracts/wallapop.json` from the atlas, then `bin/draft.py`.
+5. Read the terms of use through the real browser while the session is open, and record the
+   automated access clause here.
 
 ## Open
 
-* Which marketplaces to cover.
-* Whether publish is fully automatic or stops for a human confirm.
-* Which lakehouse tenant holds the inventory and the posting ledger, new or existing.
+* Nothing blocking. Waiting on the manual login and the first photos.
