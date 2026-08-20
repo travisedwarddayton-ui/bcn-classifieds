@@ -33,12 +33,33 @@ Rate limits: 174 token requests per 5 minutes per source IP, 36 requests per sec
 Declaring as a professional seller in Spain also drags in consumer law obligations that do not
 belong on a used sofa. Revisit this path only if volume justifies it.
 
-### The Wallapop terms of use could not be read from this box
+### The terms of use forbid the browser assist plan. Read from the live page 2026-08-20
 
-`about.wallapop.com/legal/condiciones-de-uso/` returned 429 then 403 to both curl and the fetch
-tool. The clause on automated access is therefore **unverified**. Read it through the real
-browser profile before running anything unattended, and design for a human confirm on publish
-until it is verified.
+`about.wallapop.com/legal/condiciones-de-uso/` blocks curl and the fetch tool with 429 then 403,
+but it loads fine in the real Chrome session. Read that way, HTTP 200, 112,970 characters,
+title `Condiciones de uso - Wallapop`. In the list of user obligations immediately preceding
+clause 3.2, verbatim:
+
+> No utilizar herramientas de software externas (bots, etc.), salvo que dicho uso sea autorizado
+> o permitido por nosotros.
+
+> No extraer de forma sistemática ni reutilizar parte o todo del contenido de la Plataforma, sin
+> nuestro expreso consentimiento por escrito. En particular, no se permite (i) el uso de
+> herramientas o robots de búsqueda, ni (ii) la extracción de datos (ya sea en una o varias
+> ocasiones o de forma masiva -minería de datos-).
+
+> Excepto en el caso de que te identifiques como Usuario Profesional, utilizar nuestros Servicios
+> únicamente para tu beneficio personal y no con fines comerciales.
+
+**This kills the Playwright publish plan as designed.** A Playwright driver filling the publish
+form is an external software tool, and the carve out is `salvo que dicho uso sea autorizado o
+permitido por nosotros`. The thing Wallapop authorises is the Connect API, which needs partner
+credentials. Draft and human clicks publish does not rescue it, since the tool still filled the
+form.
+
+Two clauses do NOT bite: selling my own used goods is `beneficio personal`, which is exactly
+what the personal use clause permits, and we are not doing systematic extraction or data mining.
+The only prohibited part is the automation of the browser itself.
 
 ### Marketplaces that matter in Barcelona
 
@@ -55,7 +76,23 @@ until it is verified.
 * The desktop display is `:1`. **`:99` is the live IWCS session and must never be touched.**
 * Photos can arrive from the phone through Taildrop, landing in `~/taildrop-inbox/`.
 
-## Decided 2026-08-20
+## Revised recommendation 2026-08-20, after reading the terms
+
+For under ten items, **do not build the automation**. The saving is maybe half an hour of form
+filling. The exposure is account suspension part way through selling, on the account the buyers
+are messaging. That trade is bad.
+
+Build the **publish pack** instead: per item, the title, the description, the price with its
+comparable, the category path, the attribute values, and the photos ordered and cropped in a
+folder ready to drag in. Travis fills the Wallapop form himself, which takes about a minute per
+item once the copy exists. None of that touches Wallapop with a tool, and the copy and the
+pricing were always the larger half of the work.
+
+Revisit automation only through the authorised door: request Connect API credentials from
+Wallapop. `salvo que dicho uso sea autorizado o permitido por nosotros` means asking is the
+legitimate path, and the API is what they point integrators at.
+
+## Decided 2026-08-20, superseded in part by the section above
 
 * **Wallapop only** for now. Milanuncios, Vinted and Facebook stay out of scope until Wallapop works.
 * **Scale is small, under about ten items.** Keep the build proportionate: the real value is the
@@ -69,14 +106,24 @@ until it is verified.
 
 ## Next actions
 
-1. Travis runs `~/.venvs/browser/bin/python bin/login.py wallapop` on `:1` and logs in by hand.
-2. Photos arrive through Taildrop into `~/taildrop-inbox/` or straight into `inbox/`.
-3. Build the **UI atlas of the Wallapop publish form** from the logged in session before writing a
-   single selector. Ground every field in the atlas, never guess. Same discipline as winin.
-4. Write `contracts/wallapop.json` from the atlas, then `bin/draft.py`.
-5. Read the terms of use through the real browser while the session is open, and record the
-   automated access clause here.
+1. Photos arrive through Taildrop into `~/taildrop-inbox/` or straight into `inbox/`, plus one
+   line per item and the pickup postcode.
+2. Produce a publish pack per item under `packs/<slug>/` with `listing.md` and ordered photos.
+3. Travis publishes each one by hand in the browser that is already open.
+4. Decide whether to email Wallapop for Connect API credentials. Only worth it if this stops
+   being a one off clearout.
 
 ## Open
 
-* Nothing blocking. Waiting on the manual login and the first photos.
+* Travis decides: publish packs by hand, which is the recommendation, or accept the account risk
+  and automate anyway. His call, the risk lands on his account.
+
+## Browser session state
+
+`bin/open_browser.sh wallapop` launches Chrome on `:1` with CDP on `127.0.0.1:9222` and profile
+`profiles/wallapop`. `bin/attach.py` rides that same window rather than opening its own. Launched
+2026-08-20 16:47, Chrome 150.0.7871.186. The Didomi consent wall was dismissed with Reject all.
+Kept for reading pages by hand, not for publishing.
+
+**Known bug, fixed:** the launcher poll loop used `read -t 0.5 </dev/null`, which returns instantly
+at EOF, so it reported failure while Chrome was in fact coming up fine. Now a backgrounded sleep.
